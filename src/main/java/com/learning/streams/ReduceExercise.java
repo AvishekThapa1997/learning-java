@@ -15,5 +15,10 @@ public class ReduceExercise {
                 (accum, curr) -> accum + curr.getAge(), (a, b) -> a + b);
         System.out.println(String.format("Total age of active users: %d", totalAgeOfActiveUsers));
 
+        int maxValue = nums.stream().reduce(Integer.MIN_VALUE, (accum, curr) -> curr > accum ? curr : accum);
+        int minValue = nums.stream().reduce(Integer.MAX_VALUE, (accum, curr) -> curr < accum ? curr : accum);
+
+        System.out.println(String.format("Max value is : %d", maxValue));
+
     }
 }
