@@ -3,36 +3,39 @@ package com.learning.oop.order;
 import com.learning.oop.user.User;
 
 public class Order {
-    private String name;
-    private User user;
 
-    public User getUser() {
-        return user;
-    }
+	private String name;
 
-    public void setUser(User user) {
-        this.user = user;
-    }
+	private User user;
 
-    public Order(String name, User user) {
-        this.name = name;
-        this.user = user;
-    }
+	public User getUser() {
+		return user;
+	}
 
-    public String getName() {
-        return name;
-    }
+	public void setUser(User user) {
+		this.user = user;
+	}
 
-    public void setName(String name) {
-        this.name = name;
-    }
+	public Order(String name, User user) {
+		this.name = name;
+		this.user = user;
+	}
 
-    public String showOrderDetails() {
-        String orderTemplate = "Order name : %s, Ordered By: %s";
-        return orderTemplate.formatted(this.name, this.user.getName());
-    }
+	public String getName() {
+		return name;
+	}
 
-    public String toString() {
-        return this.showOrderDetails();
-    }
+	public void setName(String name) {
+		this.name = name;
+	}
+
+	public String showOrderDetails() {
+		String orderTemplate = "Order name : %s, Ordered By: %s";
+		return orderTemplate.formatted(this.name, this.user.getName());
+	}
+
+	public String toString() {
+		return this.showOrderDetails();
+	}
+
 }
