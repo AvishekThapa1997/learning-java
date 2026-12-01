@@ -68,7 +68,6 @@ public class User {
 
 	@Override
 	public int hashCode() {
-		System.out.println("Executing Hashcode");
 		return this.id;
 	}
 
@@ -80,7 +79,6 @@ public class User {
 
 	@Override
 	public boolean equals(Object obj) {
-		System.out.println("Executing Equals");
 		if (this == obj) {
 			return true;
 		}
