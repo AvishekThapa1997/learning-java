@@ -89,7 +89,7 @@ public class User {
 
 		// Before java 16
 		/*
-		 * if (!(obj instanceof User user)) { return false; } User user = (User)obj;
+		 * if (!(obj instanceof User)) { return false; } User user = (User)obj;
 		 */
 
 		return this.id == user.id;
