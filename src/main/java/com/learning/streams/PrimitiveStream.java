@@ -29,9 +29,7 @@ public class PrimitiveStream {
 		System.out.println(
 				String.format("Sum :%s\nMax : %d\nMin :%d\nAverage: %.2f", statSum, statMax, statMin, statAverage));
 
-		List<String> labels = IntStream.rangeClosed(1, 5)
-				.mapToObj(number -> "Product-" + number)
-				.toList();
+		List<String> labels = IntStream.rangeClosed(1, 5).mapToObj(number -> "Product-" + number).toList();
 
 		System.out.println(labels);
 
