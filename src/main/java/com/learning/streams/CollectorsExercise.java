@@ -83,13 +83,12 @@ public class CollectorsExercise {
 		System.out.println(ageStatistics.getSum());
 		System.out.println("Summarizing Int End");
 		ageStatistics.andThen((num) -> System.out.println(num));
-
-		List.of(1, 2, 4, 4)
-			.stream()
-			.collect(Collectors.teeing(Collectors.summarizingInt(amt -> amt), Collectors.counting(), (a, b) -> {
-				return List.of(a, b);
-			}));
-		List.of(1, 2, 4, 4).stream().collect(Collectors.averagingDouble(amt -> amt));
+		List<Integer> salaries = List.of(30000, 40000, 50000, 60000);
+		var res = salaries.stream()
+			.collect(Collectors.teeing(Collectors.summingInt(num -> num), Collectors.averagingInt(num -> num),
+					(a, b) -> {
+						return "sss";
+					}));
 
 	}
 
