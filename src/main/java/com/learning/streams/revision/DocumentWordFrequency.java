@@ -62,18 +62,18 @@ public class DocumentWordFrequency {
 		getWordFrequency();
 	}
 
-	private static List<String> extractWords(String content) {
+	private static Stream<String> extractWords(String content) {
 
 		return Arrays.stream(content.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+"))
-				.filter(word -> word.length() >= 4 && !STOP_WORDS.contains(word))
-				.toList();
+				.filter(word -> word.length() >= 4 && !STOP_WORDS.contains(word));
+
 	}
 
 	static Map<String, List<WordFrequency>> getWordFrequency() {
 		List<Document> documents = Document.documents();
 		var result = documents.stream()
 				.filter(document -> document.status() == DocumentStatus.PUBLISHED)
-				.flatMap(document -> extractWords(document.content()).stream()
+				.flatMap(document -> extractWords(document.content())
 						.map(word -> new WordOccurrence(document.category(), word, document.id())))
 				.collect(
 						Collectors.groupingBy(wordOccurence -> wordOccurence.category(),
