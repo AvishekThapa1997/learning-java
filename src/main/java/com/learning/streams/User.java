@@ -137,7 +137,7 @@ public class User {
 				new User(12, "Pooja", 22, false, List.of("Angular", "RxJS")),
 				new User(13, "Suman", 38, true, List.of("Java", "MySQL")),
 				new User(14, "Meera", 25, true, List.of("Python", "Flask")),
-				new User(15, "Arjun", 41, false, List.of("Go", "Docker")));
+				new User(15, "Arjun", 41, false, List.of()));
 	}
 
 }
