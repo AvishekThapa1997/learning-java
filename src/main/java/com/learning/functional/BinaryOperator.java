@@ -1,5 +1,3 @@
 package com.learning.functional;
 
-public class BinaryOperator {
-
-}
+public class BinaryOperator {}

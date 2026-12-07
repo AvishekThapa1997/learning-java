@@ -1,1 +1,2 @@
-mvn spring-javaformat:apply
+#!/bin/sh
+mvn spotless:apply -o || mvn spotless:apply

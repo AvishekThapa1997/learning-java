@@ -10,7 +10,8 @@ public class MapMultiExercise {
 
     static List<String> getSkillsStartingWithJava() {
         List<User> users = User.dummyUsers();
-        return users.stream().flatMap(user -> user.getSkills().stream().filter(skill -> skill.startsWith("Java")))
+        return users.stream()
+                .flatMap(user -> user.getSkills().stream().filter(skill -> skill.startsWith("Java")))
                 .toList();
     }
 }
