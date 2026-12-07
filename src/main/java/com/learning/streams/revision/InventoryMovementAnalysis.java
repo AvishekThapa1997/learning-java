@@ -2,7 +2,10 @@ package com.learning.streams.revision;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
 enum MovementType {
@@ -43,20 +46,12 @@ record InventorySummary(
         long distinctSuppliers,
         long warehouseCount) {}
 
-record InventorySummaryWithoutSku(
-        long totalMovements,
-        long inboundUnits,
-        long outboundUnits,
-        long netChange,
-        long distinctSuppliers,
-        long warehouseCount) {}
+record MovementMetrics(
+        long totalUnits, long distinctSuppliers, double averageQuantity, long largestMovement, long movementCount) {}
 
-record InboundUnitSummary(long totalUnits, long totalSuppliers) {}
+record InboundSupplierAndMovementMetrics(long distinceSuppliers, long movementCount) {}
 
-record InboundAndOutboundSummary(long outboundUnits, InboundUnitSummary inboundUnitSummary) {}
-
-record InboundAndOutboundSummaryWithNetChange(
-        long warehouses, InboundAndOutboundSummary inboundAndOutboundSummary, long netChange) {}
+record MovementMetricsAndWarehouseCount(Map<MovementType, MovementMetrics> movementMetrics, long warehouseCount) {}
 
 public class InventoryMovementAnalysis {
 
@@ -65,72 +60,85 @@ public class InventoryMovementAnalysis {
         System.out.println(result);
     }
 
+    /*
+        teeing
+            IntSummarizing
+                totalUnits
+                averageQuantity
+                largestMovement
+
+            distinceSuppliers
+            movementCount
+
+    */
+
+    static Collector<InventoryMovement, ?, MovementMetrics> movementMetricsCollector() {
+        return Collectors.teeing(
+                Collectors.summarizingLong(InventoryMovement::quantity),
+                Collectors.teeing(
+                        Collectors.collectingAndThen(
+                                Collectors.mapping(inventory -> inventory.supplier(), Collectors.toSet()), Set::size),
+                        Collectors.counting(),
+                        (distinceSuppliers, movementCount) -> {
+                            return new InboundSupplierAndMovementMetrics(distinceSuppliers, movementCount);
+                        }),
+                (quantityIntSummarizer, supplierAndMovementMetrics) -> {
+                    var totalUnits = quantityIntSummarizer.getSum();
+                    var averageQuantity = quantityIntSummarizer.getAverage();
+                    var largestMovement = quantityIntSummarizer.getCount() > 0 ? quantityIntSummarizer.getMax() : 0;
+                    var distinctSuppliers = supplierAndMovementMetrics.distinceSuppliers();
+                    var movementCount = supplierAndMovementMetrics.movementCount();
+                    return new MovementMetrics(
+                            totalUnits, distinctSuppliers, averageQuantity, largestMovement, movementCount);
+                });
+    }
+
     static List<InventorySummary> generateInventorySummary() {
         List<InventoryMovement> movements = InventoryMovement.movements;
         return movements.stream()
                 .collect(Collectors.groupingBy(
                         inventoryManagement -> inventoryManagement.sku(),
                         Collectors.teeing(
-                                Collectors.counting(),
                                 Collectors.teeing(
-                                        Collectors.teeing(
-                                                Collectors.filtering(
-                                                        inventoryManagement ->
-                                                                inventoryManagement.type() == MovementType.INBOUND,
-                                                        Collectors.teeing(
-                                                                Collectors.summingLong(inventoryManagement ->
-                                                                        inventoryManagement.quantity()),
-                                                                Collectors.collectingAndThen(
-                                                                        Collectors.mapping(
-                                                                                inventory -> inventory.supplier(),
-                                                                                Collectors.toSet()),
-                                                                        Set::size),
-                                                                (inboundUnits, totalSuppliers) ->
-                                                                        new InboundUnitSummary(
-                                                                                inboundUnits, totalSuppliers))),
-                                                Collectors.filtering(
-                                                        inventoryManagement ->
-                                                                inventoryManagement.type() == MovementType.OUTBOUND,
-                                                        Collectors.summingLong(inventory -> inventory.quantity())),
-                                                (innboundUnitSummary, outboundUnits) -> new InboundAndOutboundSummary(
-                                                        outboundUnits, innboundUnitSummary)),
-                                        Collectors.collectingAndThen(
-                                                Collectors.mapping(
-                                                        inventoryManagement -> inventoryManagement.warehouse(),
-                                                        Collectors.toSet()),
-                                                Set::size),
-                                        (inboundAndOutboundSummary, distinctWarehouses) -> {
-                                            var netChange = inboundAndOutboundSummary
-                                                            .inboundUnitSummary()
-                                                            .totalUnits()
-                                                    - inboundAndOutboundSummary.outboundUnits();
-                                            return new InboundAndOutboundSummaryWithNetChange(
-                                                    distinctWarehouses, inboundAndOutboundSummary, netChange);
+                                        Collectors.filtering(
+                                                inventory -> inventory.type() == MovementType.INBOUND,
+                                                movementMetricsCollector()),
+                                        Collectors.filtering(
+                                                inventory -> inventory.type() == MovementType.OUTBOUND,
+                                                movementMetricsCollector()),
+                                        (inboundMetrics, outboundMetrics) -> {
+                                            return Map.of(
+                                                    MovementType.INBOUND,
+                                                    inboundMetrics,
+                                                    MovementType.OUTBOUND,
+                                                    outboundMetrics);
                                         }),
-                                (totalMovements, inboundAndOutboundSummaryWithNetChange) -> {
-                                    var inboundAndOutboundSummary =
-                                            inboundAndOutboundSummaryWithNetChange.inboundAndOutboundSummary();
-                                    var inboundUnitSummary = inboundAndOutboundSummary.inboundUnitSummary();
-                                    return new InventorySummaryWithoutSku(
-                                            totalMovements,
-                                            inboundUnitSummary.totalUnits(),
-                                            inboundAndOutboundSummary.outboundUnits(),
-                                            inboundAndOutboundSummaryWithNetChange.netChange(),
-                                            inboundUnitSummary.totalSuppliers(),
-                                            inboundAndOutboundSummaryWithNetChange.warehouses());
+                                Collectors.filtering(
+                                        inventory -> Objects.nonNull(inventory.warehouse()),
+                                        Collectors.collectingAndThen(
+                                                Collectors.mapping(InventoryMovement::warehouse, Collectors.toSet()),
+                                                Set::size)),
+                                (movementMetrics, warehouseCount) -> {
+                                    return new MovementMetricsAndWarehouseCount(movementMetrics, warehouseCount);
                                 })))
                 .entrySet()
                 .stream()
                 .map(entry -> {
-                    var summary = entry.getValue();
+                    var movementMetricsAndWarehouseCount = entry.getValue();
+                    var movementMetrics = movementMetricsAndWarehouseCount.movementMetrics();
+                    var warehouseCount = movementMetricsAndWarehouseCount.warehouseCount();
+                    var inboundMetrics = movementMetrics.get(MovementType.INBOUND);
+                    var outboundMetrics = movementMetrics.get(MovementType.OUTBOUND);
+                    var totalMovements = inboundMetrics.movementCount() + outboundMetrics.movementCount();
+                    var netChange = inboundMetrics.totalUnits() - outboundMetrics.totalUnits();
                     return new InventorySummary(
                             entry.getKey(),
-                            summary.totalMovements(),
-                            summary.inboundUnits(),
-                            summary.outboundUnits(),
-                            summary.netChange(),
-                            summary.distinctSuppliers(),
-                            summary.warehouseCount());
+                            totalMovements,
+                            inboundMetrics.totalUnits(),
+                            outboundMetrics.totalUnits(),
+                            netChange,
+                            inboundMetrics.distinctSuppliers(),
+                            warehouseCount);
                 })
                 .sorted(Comparator.<InventorySummary>comparingLong(InventorySummary::netChange)
                         .thenComparing(InventorySummary::sku))
