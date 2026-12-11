@@ -100,9 +100,7 @@ public class CustomerPurchaseAnalytics {
         return Collectors.teeing(
                 Collectors.summarizingDouble(Purchase::amount),
                 Collectors.mapping(Purchase::category, Collectors.toSet()),
-                (completedAmountStatistics, categories) -> {
-                    return Map.entry(completedAmountStatistics, categories);
-                });
+                Map::entry);
     }
 
     static Map<String, CustomerPurchaseSummary> generateCustomerPurchaseAnalysisReport() {
