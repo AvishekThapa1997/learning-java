@@ -33,9 +33,7 @@ record CustomerOrder(String orderId, String customerName, List<CustomerCategoryA
                             new CustomerCategoryAnalytics.OrderItem("Watch", "Accessories", 1),
                             new CustomerCategoryAnalytics.OrderItem("Laptop", "Electronics", 1))),
             new CustomerOrder(
-                    "ORD-105",
-                    "Bob",
-                    List.of(new CustomerCategoryAnalytics.OrderItem("Table", "Furniture", 1))),
+                    "ORD-105", "Bob", List.of(new CustomerCategoryAnalytics.OrderItem("Table", "Furniture", 1))),
             new CustomerOrder("ORD-106", "Charlie", List.of()));
 }
 

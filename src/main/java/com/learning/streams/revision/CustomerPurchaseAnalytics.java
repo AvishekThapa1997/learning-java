@@ -9,11 +9,7 @@ import java.util.function.BiFunction;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
-record Purchase(
-        String customer,
-        String category,
-        CustomerPurchaseAnalytics.OrderStatus status,
-        double amount) {
+record Purchase(String customer, String category, CustomerPurchaseAnalytics.OrderStatus status, double amount) {
     static List<Purchase> purchases = List.of(
             new Purchase("Alice", "Electronics", CustomerPurchaseAnalytics.OrderStatus.COMPLETED, 1200),
             new Purchase("Alice", "Books", CustomerPurchaseAnalytics.OrderStatus.COMPLETED, 300),
