@@ -4,7 +4,6 @@ import java.util.IntSummaryStatistics;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
@@ -51,16 +50,14 @@ public class EmployeeDepartmentAnalytics {
     }
 
     static Collector<Employee, ?, Set<String>> toDistinctSkills() {
-        return Collectors.flatMapping(
-                emp -> emp.skills().stream(), Collectors.toSet());
+        return Collectors.flatMapping(emp -> emp.skills().stream(), Collectors.toSet());
     }
 
     static Collector<Employee, ?, Long> countExcelletEmployees() {
         return Collectors.filtering(emp -> emp.rating() == PerformanceRating.EXCELLENT, Collectors.counting());
     }
 
-    static Collector<Employee, ?, ExcellentPerformersAndDistinctSkillSummary>
-            toExcellentPerformersAndDistinctSkills() {
+    static Collector<Employee, ?, ExcellentPerformersAndDistinctSkillSummary> toExcellentPerformersAndDistinctSkills() {
         return Collectors.teeing(
                 countExcelletEmployees(), toDistinctSkills(), ExcellentPerformersAndDistinctSkillSummary::new);
     }
